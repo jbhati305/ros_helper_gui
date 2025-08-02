@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Launch the web GUI
+python3 "$SCRIPT_DIR/../src/ros_helper_gui_web.py" 
