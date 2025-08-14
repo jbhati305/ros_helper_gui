@@ -1,0 +1,23 @@
+<div id="TF_Tree" class="tabcontent">
+    <div class="section">
+        <h3>TF Tree Visualization</h3>
+        <button class="button" onclick="refreshTFTree()">Refresh TF Tree</button>
+        <button class="button" onclick="refreshTFStatus()">Check TF Status</button>
+        <button class="button" onclick="generateTFDiagram()">Generate TF Diagram</button>
+        <button class="button" onclick="refreshTFFramesFiles()">List Frames Files</button>
+        
+        <div class="input-group" style="margin-top: 15px;">
+            <label>Select Frames File:</label>
+            <select id="framesFileSelect" onchange="loadFramesFile()">
+                <option value="">Choose a frames file...</option>
+            </select>
+        </div>
+        
+        <div id="tfStatus" class="info-panel" style="margin-top: 15px;">
+            <h4>TF Status</h4>
+            <div id="tfStatusContent">Click "Check TF Status" to see TF information</div>
+        </div>
+        
+        <div id="tfTreeInfo" class="output" style="height: 300px; margin-top: 15px;"></div>
+    </div>
+</div> 

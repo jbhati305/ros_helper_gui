@@ -1,0 +1,42 @@
+<div id="Topics" class="tabcontent">
+    <div class="section">
+        <h3>ROS2 Topics</h3>
+        <button class="button" onclick="refreshTopics()">Refresh Topic List</button>
+        <div id="topicList" class="radio-group"></div>
+        <div id="topicInfo" class="output" style="height: 150px; margin-top: 10px;"></div>
+    </div>
+    
+    <div class="section">
+        <h3>Topic Echo Windows</h3>
+        <div class="echo-windows">
+            <div class="echo-window">
+                <h4>Echo Window 1</h4>
+                <input type="text" id="echoTopic1" placeholder="Enter topic name" style="width: 100%; margin-bottom: 5px;">
+                <button class="button" onclick="startEcho(1)">Start Echo</button>
+                <button class="stop-echo" onclick="stopEcho(1)">Stop</button>
+                <div id="echoOutput1" class="echo-output"></div>
+            </div>
+            <div class="echo-window">
+                <h4>Echo Window 2</h4>
+                <input type="text" id="echoTopic2" placeholder="Enter topic name" style="width: 100%; margin-bottom: 5px;">
+                <button class="button" onclick="startEcho(2)">Start Echo</button>
+                <button class="stop-echo" onclick="stopEcho(2)">Stop</button>
+                <div id="echoOutput2" class="echo-output"></div>
+            </div>
+            <div class="echo-window">
+                <h4>Echo Window 3</h4>
+                <input type="text" id="echoTopic3" placeholder="Enter topic name" style="width: 100%; margin-bottom: 5px;">
+                <button class="button" onclick="startEcho(3)">Start Echo</button>
+                <button class="stop-echo" onclick="stopEcho(3)">Stop</button>
+                <div id="echoOutput3" class="echo-output"></div>
+            </div>
+            <div class="echo-window">
+                <h4>Echo Window 4</h4>
+                <input type="text" id="echoTopic4" placeholder="Enter topic name" style="width: 100%; margin-bottom: 5px;">
+                <button class="button" onclick="startEcho(4)">Start Echo</button>
+                <button class="stop-echo" onclick="stopEcho(4)">Stop</button>
+                <div id="echoOutput4" class="echo-output"></div>
+            </div>
+        </div>
+    </div>
+</div> 

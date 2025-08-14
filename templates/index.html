@@ -1,0 +1,997 @@
+{{define "index.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROS2 Helper GUI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+        }
+        .tab button {
+            background-color: inherit;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .tab button:hover {
+            background-color: #ddd;
+        }
+        .tab button.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            background-color: white;
+        }
+        .tabcontent.active {
+            display: block;
+        }
+        .section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 2px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .button.danger {
+            background: #dc3545;
+        }
+        .button.danger:hover {
+            background: #c82333;
+        }
+        .output {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+        .package-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .package-item {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        .package-button {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .package-button:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+        .package-button.selected {
+            border-color: #007bff;
+            background: #007bff;
+            color: white;
+        }
+        .package-button.selected:hover {
+            background: #0056b3;
+        }
+        .command-button {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            color: #333;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            margin-bottom: 5px;
+        }
+        .command-button:hover {
+            border-color: #28a745;
+            background: #f8f9fa;
+        }
+        .command-button.selected {
+            border-color: #28a745;
+            background: #28a745;
+            color: white;
+        }
+        .command-button.selected:hover {
+            background: #218838;
+        }
+        .echo-windows {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .topic-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+        .topic-item {
+            padding: 8px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        .echo-window {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 4px;
+            background: white;
+        }
+        .echo-output {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .stop-echo {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .radio-group {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: white;
+        }
+        .radio-item {
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .radio-item:last-child {
+            border-bottom: none;
+        }
+        .input-group {
+            margin: 10px 0;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        		<h1>ROS2 Helper GUI</h1>
+        
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'PackageBuilder')">Package Builder</button>
+            <button class="tablinks" onclick="openTab(event, 'NodeManagement')">Node Management</button>
+            <button class="tablinks" onclick="openTab(event, 'Topics')">Topics</button>
+            <button class="tablinks" onclick="openTab(event, 'Actions')">Actions</button>
+            <button class="tablinks" onclick="openTab(event, 'Services')">Services</button>
+            <button class="tablinks" onclick="openTab(event, 'Lifecycle')">Lifecycle</button>
+            <button class="tablinks" onclick="openTab(event, 'TFTree')">TF Tree</button>
+            <button class="tablinks" onclick="openTab(event, 'CustomCommands')">Custom Commands</button>
+            <button class="tablinks" onclick="openTab(event, 'Terminal')">Terminal</button>
+        </div>
+
+        <!-- Package Builder Tab -->
+        <div id="PackageBuilder" class="tabcontent active">
+            <div class="section">
+                <h3>Workspace Selection</h3>
+                <select id="workspaceSelect" onchange="loadPackages()">
+                    <option value="">Select workspace...</option>
+                </select>
+                <button class="button" onclick="refreshWorkspaces()">Refresh Workspaces</button>
+                <br><br>
+                <div class="input-group">
+                    <label>Or enter workspace path manually:</label>
+                    <input type="text" id="manualWorkspace" placeholder="/path/to/your/workspace">
+                    <button class="button" onclick="setManualWorkspace()">Set Workspace</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>Package Selection</h3>
+                <div id="packageList" class="package-grid"></div>
+                <button class="button" onclick="selectAllPackages()">Select All</button>
+                <button class="button" onclick="deselectAllPackages()">Deselect All</button>
+                <button class="button" onclick="buildSelectedPackages()">Build Selected</button>
+            </div>
+        </div>
+
+        <!-- Node Management Tab -->
+        <div id="NodeManagement" class="tabcontent">
+            <div class="section">
+                <h3>Active ROS2 Nodes</h3>
+                <button class="button" onclick="refreshNodes()">Refresh Node List</button>
+                <div id="nodeList"></div>
+                <button class="button danger" onclick="killSelectedNodes()">Kill Selected Nodes</button>
+                <button class="button danger" onclick="killAllNodes()">Kill All Nodes</button>
+            </div>
+        </div>
+
+        <!-- Topics Tab -->
+        <div id="Topics" class="tabcontent">
+            <div class="section">
+                <h3>ROS2 Topics</h3>
+                <button class="button" onclick="refreshTopics()">Refresh Topic List</button>
+                <div id="topicList" class="topic-list"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Topic Echo Windows</h3>
+                <div class="echo-windows">
+                    <div class="echo-window">
+                        <h4>Echo Window 1</h4>
+                        <select id="echoTopic1" style="width: 100%; margin-bottom: 5px;">
+                            <option value="">Select a topic...</option>
+                        </select>
+                        <button class="button" onclick="startEcho(1)">Start Echo</button>
+                        <button class="stop-echo" onclick="stopEcho(1)">Stop</button>
+                        <div id="echoOutput1" class="echo-output"></div>
+                    </div>
+                    <div class="echo-window">
+                        <h4>Echo Window 2</h4>
+                        <select id="echoTopic2" style="width: 100%; margin-bottom: 5px;">
+                            <option value="">Select a topic...</option>
+                        </select>
+                        <button class="button" onclick="startEcho(2)">Start Echo</button>
+                        <button class="stop-echo" onclick="stopEcho(2)">Stop</button>
+                        <div id="echoOutput2" class="echo-output"></div>
+                    </div>
+                    <div class="echo-window">
+                        <h4>Echo Window 3</h4>
+                        <select id="echoTopic3" style="width: 100%; margin-bottom: 5px;">
+                            <option value="">Select a topic...</option>
+                        </select>
+                        <button class="button" onclick="startEcho(3)">Start Echo</button>
+                        <button class="stop-echo" onclick="stopEcho(3)">Stop</button>
+                        <div id="echoOutput3" class="echo-output"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Tab -->
+        <div id="Actions" class="tabcontent">
+            <div class="section">
+                <h3>ROS2 Actions</h3>
+                <button class="button" onclick="refreshActions()">Refresh Action List</button>
+                <div id="actionList" class="radio-group"></div>
+                <div id="actionInfo" class="output" style="height: 150px; margin-top: 10px;"></div>
+            </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div id="Services" class="tabcontent">
+            <div class="section">
+                <h3>ROS2 Services</h3>
+                <button class="button" onclick="refreshServices()">Refresh Service List</button>
+                <div id="serviceList" class="radio-group"></div>
+                <div id="serviceInfo" class="output" style="height: 150px; margin-top: 10px;"></div>
+            </div>
+        </div>
+
+        <!-- Lifecycle Tab -->
+        <div id="Lifecycle" class="tabcontent">
+            <div class="section">
+                <h3>Lifecycle Nodes</h3>
+                <button class="button" onclick="refreshLifecycleNodes()">Refresh Lifecycle Nodes</button>
+                <div id="lifecycleNodeList" class="radio-group"></div>
+                <div id="lifecycleInfo" class="output" style="height: 150px; margin-top: 10px;"></div>
+            </div>
+        </div>
+
+        <!-- TF Tree Tab -->
+        <div id="TFTree" class="tabcontent">
+            <div class="section">
+                <h3>TF Tree</h3>
+                <button class="button" onclick="refreshTFTree()">Refresh TF Tree</button>
+                <button class="button" onclick="generateTFDiagram()">Generate TF Diagram</button>
+                <div id="tfTreeInfo" class="output" style="height: 300px; margin-top: 10px;"></div>
+            </div>
+        </div>
+
+        <!-- Custom Commands Tab -->
+        <div id="CustomCommands" class="tabcontent">
+            <div class="section">
+                <h3>Custom Commands</h3>
+                <div class="input-group">
+                    <label>Command Name:</label>
+                    <input type="text" id="commandName" placeholder="Enter command name">
+                </div>
+                <div class="input-group">
+                    <label>Command:</label>
+                    <input type="text" id="commandText" placeholder="Enter command">
+                </div>
+                <button class="button" onclick="addCustomCommand()">Add Command</button>
+                <button class="button" onclick="refreshCommands()">Refresh Commands</button>
+                <button class="button" onclick="runSelectedCommand()">Run Selected Command</button>
+                <div id="commandList" class="radio-group"></div>
+            </div>
+        </div>
+
+        <!-- Terminal Tab -->
+        <div id="Terminal" class="tabcontent">
+            <div class="section">
+                <h3>Terminal Output</h3>
+                <button class="button" onclick="clearTerminal()">Clear Output</button>
+                <div id="terminalOutput" class="output" style="height: 400px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        let terminalRefreshInterval = null;
+
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+            
+            // Handle automatic terminal refresh
+            if (tabName === 'Terminal') {
+                startTerminalAutoRefresh();
+            } else {
+                stopTerminalAutoRefresh();
+            }
+        }
+
+        function startTerminalAutoRefresh() {
+            // Clear any existing interval
+            if (terminalRefreshInterval) {
+                clearInterval(terminalRefreshInterval);
+            }
+            // Start auto-refresh every 2 seconds
+            terminalRefreshInterval = setInterval(refreshTerminal, 2000);
+            // Initial refresh
+            refreshTerminal();
+        }
+
+        function stopTerminalAutoRefresh() {
+            if (terminalRefreshInterval) {
+                clearInterval(terminalRefreshInterval);
+                terminalRefreshInterval = null;
+            }
+        }
+
+        // Workspace and Package Management
+        async function refreshWorkspaces() {
+            try {
+                const response = await fetch('/api/workspaces');
+                const workspaces = await response.json();
+                const select = document.getElementById('workspaceSelect');
+                select.innerHTML = '<option value="">Select workspace...</option>';
+                workspaces.forEach(workspace => {
+                    const option = document.createElement('option');
+                    option.value = workspace;
+                    option.textContent = workspace;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading workspaces:', error);
+            }
+        }
+
+        async function loadPackages() {
+            const workspace = document.getElementById('workspaceSelect').value;
+            if (!workspace) return;
+
+            try {
+                const response = await fetch('/api/packages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ workspace: workspace })
+                });
+                const packages = await response.json();
+                displayPackages(packages);
+            } catch (error) {
+                console.error('Error loading packages:', error);
+            }
+        }
+
+        function displayPackages(packages) {
+            const container = document.getElementById('packageList');
+            container.innerHTML = '';
+            packages.forEach(package => {
+                const div = document.createElement('div');
+                div.className = 'package-item';
+                div.innerHTML = `
+                    <button type="button" class="package-button" id="pkg_${package}" value="${package}" onclick="togglePackage('${package}')">
+                        ${package}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function togglePackage(packageName) {
+            const button = document.getElementById(`pkg_${packageName}`);
+            if (button.classList.contains('selected')) {
+                button.classList.remove('selected');
+            } else {
+                button.classList.add('selected');
+            }
+        }
+
+        function setManualWorkspace() {
+            const manualPath = document.getElementById('manualWorkspace').value;
+            if (manualPath) {
+                document.getElementById('workspaceSelect').value = manualPath;
+                loadPackages();
+            }
+        }
+
+        function selectAllPackages() {
+            const buttons = document.querySelectorAll('#packageList .package-button');
+            buttons.forEach(btn => btn.classList.add('selected'));
+        }
+
+        function deselectAllPackages() {
+            const buttons = document.querySelectorAll('#packageList .package-button');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+        }
+
+        async function buildSelectedPackages() {
+            const workspace = document.getElementById('workspaceSelect').value;
+            const selectedPackages = Array.from(document.querySelectorAll('#packageList .package-button.selected'))
+                .map(btn => btn.value);
+
+            if (!workspace || selectedPackages.length === 0) {
+                alert('Please select a workspace and at least one package');
+                return;
+            }
+
+            try {
+                await fetch('/api/build', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ workspace: workspace, packages: selectedPackages })
+                });
+                alert('Build started! Check terminal for output.');
+            } catch (error) {
+                console.error('Error building packages:', error);
+            }
+        }
+
+        // Node Management
+        async function refreshNodes() {
+            try {
+                const response = await fetch('/api/nodes');
+                const nodes = await response.json();
+                displayNodes(nodes);
+            } catch (error) {
+                console.error('Error loading nodes:', error);
+            }
+        }
+
+        function displayNodes(nodes) {
+            const container = document.getElementById('nodeList');
+            container.innerHTML = '';
+            nodes.forEach(node => {
+                const div = document.createElement('div');
+                div.className = 'radio-item';
+                div.innerHTML = `
+                    <input type="checkbox" id="node_${node}" value="${node}">
+                    <label for="node_${node}">${node}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function killSelectedNodes() {
+            const selectedNodes = Array.from(document.querySelectorAll('#nodeList input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
+            if (selectedNodes.length === 0) {
+                alert('Please select nodes to kill');
+                return;
+            }
+
+            try {
+                await fetch('/api/kill_nodes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nodes: selectedNodes })
+                });
+                alert('Killing selected nodes...');
+                refreshNodes();
+            } catch (error) {
+                console.error('Error killing nodes:', error);
+            }
+        }
+
+        async function killAllNodes() {
+            try {
+                await fetch('/api/kill_all_nodes', { method: 'POST' });
+                alert('Killing all nodes...');
+                refreshNodes();
+            } catch (error) {
+                console.error('Error killing all nodes:', error);
+            }
+        }
+
+        // Topics
+        async function refreshTopics() {
+            try {
+                const response = await fetch('/api/topics');
+                const topics = await response.json();
+                displayTopics(topics);
+                populateTopicDropdowns(topics);
+            } catch (error) {
+                console.error('Error loading topics:', error);
+            }
+        }
+
+        function displayTopics(topics) {
+            const container = document.getElementById('topicList');
+            container.innerHTML = '';
+            topics.forEach(topic => {
+                const div = document.createElement('div');
+                div.className = 'topic-item';
+                div.textContent = topic;
+                container.appendChild(div);
+            });
+        }
+
+        function populateTopicDropdowns(topics) {
+            // Populate all echo window dropdowns
+            for (let i = 1; i <= 3; i++) {
+                const select = document.getElementById(`echoTopic${i}`);
+                // Keep the first option (placeholder)
+                select.innerHTML = '<option value="">Select a topic...</option>';
+                
+                // Add all topics
+                topics.forEach(topic => {
+                    const option = document.createElement('option');
+                    option.value = topic;
+                    option.textContent = topic;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        async function startEcho(windowId) {
+            const topic = document.getElementById(`echoTopic${windowId}`).value;
+            if (!topic) {
+                alert('Please select a topic from the dropdown');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/start_echo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: topic, window: windowId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById(`echoOutput${windowId}`).textContent = 'Echo started...';
+                }
+            } catch (error) {
+                console.error('Error starting echo:', error);
+            }
+        }
+
+        async function stopEcho(windowId) {
+            try {
+                await fetch('/api/stop_echo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ process_id: `echo_${windowId}` })
+                });
+                document.getElementById(`echoOutput${windowId}`).textContent = 'Echo stopped';
+            } catch (error) {
+                console.error('Error stopping echo:', error);
+            }
+        }
+
+        // Actions
+        async function refreshActions() {
+            try {
+                const response = await fetch('/api/actions');
+                const actions = await response.json();
+                displayActions(actions);
+            } catch (error) {
+                console.error('Error loading actions:', error);
+            }
+        }
+
+        function displayActions(actions) {
+            const container = document.getElementById('actionList');
+            container.innerHTML = '';
+            actions.forEach(action => {
+                const div = document.createElement('div');
+                div.className = 'radio-item';
+                div.innerHTML = `
+                    <input type="radio" name="action" id="action_${action}" value="${action}" onchange="getActionInfo('${action}')">
+                    <label for="action_${action}">${action}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function getActionInfo(action) {
+            try {
+                const response = await fetch('/api/action_info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: action })
+                });
+                const info = await response.json();
+                document.getElementById('actionInfo').textContent = JSON.stringify(info, null, 2);
+            } catch (error) {
+                console.error('Error getting action info:', error);
+            }
+        }
+
+        // Services
+        async function refreshServices() {
+            try {
+                const response = await fetch('/api/services');
+                const services = await response.json();
+                displayServices(services);
+            } catch (error) {
+                console.error('Error loading services:', error);
+            }
+        }
+
+        function displayServices(services) {
+            const container = document.getElementById('serviceList');
+            container.innerHTML = '';
+            services.forEach(service => {
+                const div = document.createElement('div');
+                div.className = 'radio-item';
+                div.innerHTML = `
+                    <input type="radio" name="service" id="service_${service}" value="${service}" onchange="getServiceInfo('${service}')">
+                    <label for="service_${service}">${service}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function getServiceInfo(service) {
+            try {
+                const response = await fetch('/api/service_info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ service: service })
+                });
+                const info = await response.json();
+                document.getElementById('serviceInfo').textContent = JSON.stringify(info, null, 2);
+            } catch (error) {
+                console.error('Error getting service info:', error);
+            }
+        }
+
+        // Lifecycle
+        async function refreshLifecycleNodes() {
+            try {
+                const response = await fetch('/api/lifecycle_nodes');
+                const nodes = await response.json();
+                displayLifecycleNodes(nodes);
+            } catch (error) {
+                console.error('Error loading lifecycle nodes:', error);
+            }
+        }
+
+        function displayLifecycleNodes(nodes) {
+            const container = document.getElementById('lifecycleNodeList');
+            container.innerHTML = '';
+            nodes.forEach(node => {
+                const div = document.createElement('div');
+                div.className = 'radio-item';
+                div.innerHTML = `
+                    <input type="radio" name="lifecycle_node" id="lifecycle_${node}" value="${node}" onchange="getLifecycleInfo('${node}')">
+                    <label for="lifecycle_${node}">${node}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function getLifecycleInfo(node) {
+            try {
+                const response = await fetch('/api/lifecycle_manage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ node: node, action: 'get_state' })
+                });
+                const info = await response.json();
+                document.getElementById('lifecycleInfo').textContent = JSON.stringify(info, null, 2);
+            } catch (error) {
+                console.error('Error getting lifecycle info:', error);
+            }
+        }
+
+        // TF Tree
+        async function refreshTFTree() {
+            try {
+                const response = await fetch('/api/tf_tree');
+                const tree = await response.json();
+                document.getElementById('tfTreeInfo').textContent = JSON.stringify(tree, null, 2);
+            } catch (error) {
+                console.error('Error loading TF tree:', error);
+            }
+        }
+
+        async function generateTFDiagram() {
+            try {
+                await fetch('/api/generate_tf_diagram', { method: 'POST' });
+                alert('TF diagram generation started!');
+            } catch (error) {
+                console.error('Error generating TF diagram:', error);
+            }
+        }
+
+        // Custom Commands
+        async function refreshCommands() {
+            try {
+                const response = await fetch('/api/commands');
+                const commands = await response.json();
+                displayCommands(commands);
+            } catch (error) {
+                console.error('Error loading commands:', error);
+            }
+        }
+
+        function displayCommands(commands) {
+            const container = document.getElementById('commandList');
+            container.innerHTML = '';
+            Object.entries(commands).forEach(([name, command]) => {
+                const div = document.createElement('div');
+                div.className = 'command-item';
+                div.innerHTML = `
+                    <button type="button" class="command-button" id="cmd_${name}" value="${command}" onclick="toggleCommand('${name}')">
+                        ${name}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleCommand(commandName) {
+            const button = document.getElementById(`cmd_${commandName}`);
+            if (button.classList.contains('selected')) {
+                button.classList.remove('selected');
+            } else {
+                button.classList.add('selected');
+            }
+        }
+
+        async function addCustomCommand() {
+            const name = document.getElementById('commandName').value;
+            const command = document.getElementById('commandText').value;
+
+            if (!name || !command) {
+                alert('Please enter both name and command');
+                return;
+            }
+
+            try {
+                await fetch('/api/add_command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, command: command })
+                });
+                alert('Command added successfully!');
+                document.getElementById('commandName').value = '';
+                document.getElementById('commandText').value = '';
+                refreshCommands();
+            } catch (error) {
+                console.error('Error adding command:', error);
+            }
+        }
+
+        async function runSelectedCommand() {
+            const selectedCommands = document.querySelectorAll('#commandList .command-button.selected');
+            if (selectedCommands.length === 0) {
+                alert('Please select at least one command to run');
+                return;
+            }
+            
+            const commands = Array.from(selectedCommands).map(btn => btn.value);
+            
+            // Execute all selected commands
+            for (const command of commands) {
+                try {
+                    await fetch('/api/execute_command', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ command: command })
+                    });
+                } catch (error) {
+                    console.error('Error executing command:', error);
+                }
+            }
+            
+            if (commands.length === 1) {
+                alert('Command executed! Check terminal for output.');
+            } else {
+                alert(`${commands.length} commands executed! Check terminal for output.`);
+            }
+        }
+
+        async function executeCommand(command) {
+            try {
+                await fetch('/api/execute_command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command: command })
+                });
+                alert('Command executed! Check terminal for output.');
+            } catch (error) {
+                console.error('Error executing command:', error);
+            }
+        }
+
+        // Terminal
+        async function refreshTerminal() {
+            try {
+                const response = await fetch('/api/terminal_output');
+                const data = await response.json();
+                document.getElementById('terminalOutput').textContent = data.output;
+            } catch (error) {
+                console.error('Error loading terminal output:', error);
+            }
+        }
+
+        function clearTerminal() {
+            document.getElementById('terminalOutput').textContent = '';
+        }
+
+        // WebSocket connection for real-time updates
+        let ws = null;
+        
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                console.log('WebSocket connected');
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'echo_output') {
+                        // Update specific echo window
+                        const echoOutput = document.getElementById(`echoOutput${data.window}`);
+                        if (echoOutput) {
+                            echoOutput.textContent += data.output + '\n';
+                            echoOutput.scrollTop = echoOutput.scrollHeight;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error parsing WebSocket message:', error);
+                }
+            };
+            
+            ws.onclose = function() {
+                console.log('WebSocket disconnected');
+                // Reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            refreshWorkspaces();
+            refreshCommands();
+            refreshTerminal();
+            
+            // Start auto-refresh if Terminal tab is active
+            const terminalTab = document.getElementById('Terminal');
+            if (terminalTab && terminalTab.classList.contains('active')) {
+                startTerminalAutoRefresh();
+            }
+            
+            // Connect to WebSocket
+            connectWebSocket();
+        };
+    </script>
+</body>
+</html>
+{{end}} 

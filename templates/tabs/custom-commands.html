@@ -1,0 +1,20 @@
+<div id="CustomCommands" class="tabcontent">
+    <div class="section">
+        <h3>Add New Command</h3>
+        <div class="input-group">
+            <label>Command Name:</label>
+            <input type="text" id="newCommandName" placeholder="Enter command name">
+        </div>
+        <div class="input-group">
+            <label>Command:</label>
+            <input type="text" id="newCommand" placeholder="Enter command">
+        </div>
+        <button class="button" onclick="addCommand()">Add Command</button>
+    </div>
+    
+    <div class="section">
+        <h3>Available Commands</h3>
+        <div id="commandList"></div>
+        <button class="button" onclick="executeSelectedCommand()">Execute Selected</button>
+    </div>
+</div> 

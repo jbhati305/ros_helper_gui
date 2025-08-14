@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ROS2 Helper GUI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        		<h1>ROS2 Helper GUI</h1>
+        
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'PackageBuilder')">Package Builder</button>
+            <button class="tablinks" onclick="openTab(event, 'NodeManagement')">Node Management</button>
+            <button class="tablinks" onclick="openTab(event, 'Topics')">Topics</button>
+            <button class="tablinks" onclick="openTab(event, 'Actions')">Actions</button>
+            <button class="tablinks" onclick="openTab(event, 'Services')">Services</button>
+            <button class="tablinks" onclick="openTab(event, 'Lifecycle')">Lifecycle</button>
+            <button class="tablinks" onclick="openTab(event, 'TF_Tree')">TF Tree</button>
+            <button class="tablinks" onclick="openTab(event, 'CustomCommands')">Custom Commands</button>
+            <button class="tablinks" onclick="openTab(event, 'Terminal')">Terminal Output</button>
+        </div>
+
+        {{template "content" .}}
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/package-builder.js"></script>
+    <script src="/static/js/node-management.js"></script>
+    <script src="/static/js/topics.js"></script>
+    <script src="/static/js/actions.js"></script>
+    <script src="/static/js/services.js"></script>
+    <script src="/static/js/lifecycle.js"></script>
+    <script src="/static/js/tf-tree.js"></script>
+    <script src="/static/js/custom-commands.js"></script>
+    <script src="/static/js/terminal.js"></script>
+</body>
+</html> 

@@ -1,0 +1,18 @@
+<div id="Lifecycle" class="tabcontent">
+    <div class="section">
+        <h3>Lifecycle Node Management</h3>
+        <button class="button" onclick="refreshLifecycleNodes()">Refresh Lifecycle Nodes</button>
+        <div id="lifecycleNodeList" class="radio-group"></div>
+        <div class="input-group">
+            <label>Manage Node:</label>
+            <select id="lifecycleAction">
+                <option value="configure">Configure</option>
+                <option value="activate">Activate</option>
+                <option value="deactivate">Deactivate</option>
+                <option value="cleanup">Cleanup</option>
+                <option value="shutdown">Shutdown</option>
+            </select>
+            <button class="button lifecycle-action" onclick="manageLifecycleNode()">Execute Action</button>
+        </div>
+    </div>
+</div> 

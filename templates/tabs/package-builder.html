@@ -1,0 +1,23 @@
+<div id="PackageBuilder" class="tabcontent active">
+    <div class="section">
+        <h3>Workspace Selection</h3>
+        <select id="workspaceSelect" onchange="loadPackages()">
+            <option value="">Select workspace...</option>
+        </select>
+        <button class="button" onclick="refreshWorkspaces()">Refresh Workspaces</button>
+        <br><br>
+        <div class="input-group">
+            <label>Or enter workspace path manually:</label>
+            <input type="text" id="manualWorkspace" placeholder="/path/to/your/workspace">
+            <button class="button" onclick="setManualWorkspace()">Set Workspace</button>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>Package Selection</h3>
+        <div id="packageList" class="package-grid"></div>
+        <button class="button" onclick="selectAllPackages()">Select All</button>
+        <button class="button" onclick="deselectAllPackages()">Deselect All</button>
+        <button class="button" onclick="buildSelectedPackages()">Build Selected</button>
+    </div>
+</div> 

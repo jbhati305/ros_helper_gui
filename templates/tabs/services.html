@@ -1,0 +1,15 @@
+<div id="Services" class="tabcontent">
+    <div class="section">
+        <h3>ROS2 Services</h3>
+        <button class="button" onclick="refreshServices()">Refresh Service List</button>
+        <div id="serviceList" class="radio-group"></div>
+        <div class="input-group">
+            <label>Call Service:</label>
+            <input type="text" id="callService" placeholder="Service name">
+            <input type="text" id="serviceType" placeholder="Service type">
+            <input type="text" id="serviceArgs" placeholder="Arguments (optional)">
+            <button class="button" onclick="callService()">Call Service</button>
+        </div>
+        <div id="serviceInfo" class="output" style="height: 150px; margin-top: 10px;"></div>
+    </div>
+</div> 
